@@ -41,10 +41,11 @@ export async function POST(request: NextRequest) {
   const body = await request.json()
   const now = Date.now()
 
-  // Validate file sizes (500 KB limit)
+  // Validate file sizes (500 KB limit) — measure actual bytes from base64, not client-reported size
   const files = body.files ?? []
   for (const f of files) {
-    if (f.size > 500 * 1024) {
+    const actualSize = f.data ? Math.ceil((f.data.length * 3) / 4) : f.size
+    if (actualSize > 500 * 1024) {
       return NextResponse.json({ error: `文件 ${f.name} 超过 500 KB 限制` }, { status: 400 })
     }
   }

@@ -21,19 +21,26 @@ export async function PATCH(
   const body = await request.json()
 
   // Whitelist: only allow updating these fields to prevent arbitrary column writes
-  const ALLOWED = new Set(['title', 'content', 'notes', 'tags', 'image', 'files', 'pinned', 'transit', 'expiresAt'])
+  // expiresAt is intentionally excluded — it is derived server-side from transit
+  const ALLOWED = new Set(['title', 'content', 'notes', 'tags', 'image', 'files', 'pinned', 'transit'])
   const patch: Record<string, unknown> = {}
   for (const key of Object.keys(body)) {
     if (ALLOWED.has(key)) patch[key] = body[key]
   }
 
-  // Validate file sizes
+  // Validate file sizes — measure actual bytes from base64, not client-reported size
   if (Array.isArray(patch.files)) {
-    for (const f of patch.files as Array<{ name: string; size: number }>) {
-      if (f.size > 500 * 1024) {
+    for (const f of patch.files as Array<{ name: string; size: number; data?: string }>) {
+      const actualSize = f.data ? Math.ceil((f.data.length * 3) / 4) : f.size
+      if (actualSize > 500 * 1024) {
         return NextResponse.json({ error: `文件 ${f.name} 超过 500 KB 限制` }, { status: 400 })
       }
     }
+  }
+
+  // Derive expiresAt server-side whenever transit changes
+  if ('transit' in patch) {
+    patch.expiresAt = patch.transit ? Date.now() + 7 * 24 * 60 * 60 * 1000 : null
   }
 
   const [updated] = await db
