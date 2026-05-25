@@ -17,7 +17,7 @@ export default function LoginPage() {
     const { error: err } = await authClient.signIn.email({ email, password })
     setLoading(false)
     if (err) { setError(err.message ?? '登录失败'); return }
-    router.push('/')
+    router.push('/app')
   }
 
   return (
@@ -26,6 +26,10 @@ export default function LoginPage() {
         <span className="hero-brand">Curio</span>
       </nav>
       <div className="auth-card">
+        <span className="corner-mark tl" />
+        <span className="corner-mark tr" />
+        <span className="corner-mark bl" />
+        <span className="corner-mark br" />
         <h2>登录</h2>
         <form onSubmit={handleSubmit}>
           <div className="form-group">

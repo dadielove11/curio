@@ -18,7 +18,7 @@ export default function SignupPage() {
     const { error: err } = await authClient.signUp.email({ name, email, password })
     setLoading(false)
     if (err) { setError(err.message ?? '注册失败'); return }
-    router.push('/')
+    router.push('/app')
   }
 
   return (
@@ -27,6 +27,10 @@ export default function SignupPage() {
         <span className="hero-brand">Curio</span>
       </nav>
       <div className="auth-card">
+        <span className="corner-mark tl" />
+        <span className="corner-mark tr" />
+        <span className="corner-mark bl" />
+        <span className="corner-mark br" />
         <h2>注册</h2>
         <form onSubmit={handleSubmit}>
           <div className="form-group">

@@ -6,6 +6,7 @@ type Props = {
   entry: Entry
   bulkMode: boolean
   selected: boolean
+  now: number
   onSelect: (id: string) => void
   onEdit: (entry: Entry) => void
   onDelete: (id: string) => void
@@ -18,9 +19,9 @@ function formatFileSize(bytes: number) {
   return bytes < 1024 ? `${bytes}B` : `${(bytes / 1024).toFixed(0)}KB`
 }
 
-function TransitBadge({ entry }: { entry: Entry }) {
+function TransitBadge({ entry, now }: { entry: Entry; now: number }) {
   if (!entry.transit || !entry.expiresAt) return null
-  const rem = entry.expiresAt - Date.now()
+  const rem = entry.expiresAt - now
   if (rem <= 0) return null
   const days = Math.floor(rem / 86_400_000)
   const hours = Math.floor(rem / 3_600_000)
@@ -30,15 +31,19 @@ function TransitBadge({ entry }: { entry: Entry }) {
 }
 
 export function EntryCard({
-  entry, bulkMode, selected, onSelect, onEdit, onDelete, onPin, onTagClick, onImageClick,
+  entry, bulkMode, selected, now, onSelect, onEdit, onDelete, onPin, onTagClick, onImageClick,
 }: Props) {
-  const d = new Date(entry.updatedAt).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+  const d = new Date(entry.updatedAt).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })
 
   return (
     <div
       className={`entry${entry.pinned ? ' pinned' : ''}${selected ? ' selected' : ''}`}
       onClick={bulkMode ? () => onSelect(entry.id) : undefined}
     >
+      <span className="corner-mark tl" />
+      <span className="corner-mark tr" />
+      <span className="corner-mark bl" />
+      <span className="corner-mark br" />
       {bulkMode && (
         <input
           type="checkbox"
@@ -48,8 +53,10 @@ export function EntryCard({
           onClick={e => e.stopPropagation()}
         />
       )}
-      <TransitBadge entry={entry} />
+      <TransitBadge entry={entry} now={now} />
       {entry.image && (
+        // User-pasted data URLs cannot be optimized by next/image.
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           className="entry-image"
           src={entry.image}
