@@ -7,15 +7,26 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (PUBLIC_PATHS.some(p => pathname.startsWith(p))) return NextResponse.next()
 
-  const { data: session } = await betterFetch<{ user: unknown }>(
-    '/api/auth/get-session',
-    {
-      baseURL: request.nextUrl.origin,
-      headers: { cookie: request.headers.get('cookie') ?? '' },
-    }
-  )
+  let session = null
+  try {
+    const { data } = await betterFetch<{ user: unknown }>(
+      '/api/auth/get-session',
+      {
+        baseURL: request.nextUrl.origin,
+        headers: { cookie: request.headers.get('cookie') ?? '' },
+      }
+    )
+    session = data
+  } catch {
+    // treat fetch failure as unauthenticated
+  }
 
-  if (!session) return NextResponse.redirect(new URL('/login', request.url))
+  if (!session) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+    return NextResponse.redirect(new URL('/login', request.url))
+  }
   return NextResponse.next()
 }
 
