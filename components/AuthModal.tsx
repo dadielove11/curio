@@ -50,12 +50,17 @@ export function AuthModal({ defaultTab = 'login' }: { defaultTab?: Tab }) {
   async function handleGitHub() {
     setError('')
     setLoading(true)
-    const { error: err } = await authClient.signIn.social({
-      provider: 'github',
-      callbackURL: '/app',
-    })
-    setLoading(false)
-    if (err) setError(err.message ?? 'GitHub 登录失败')
+    try {
+      const { error: err } = await authClient.signIn.social({
+        provider: 'github',
+        callbackURL: '/app',
+      })
+      if (err) setError(err.message ?? 'GitHub 登录失败')
+    } catch {
+      setError('GitHub 登录失败')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const inputStyle: React.CSSProperties = {
