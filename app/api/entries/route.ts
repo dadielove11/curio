@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { entries } from '@/lib/schema'
+import { parseCreateEntryInput } from '@/lib/entry-input'
 import { and, eq, isNotNull, lt } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
 
@@ -38,30 +39,32 @@ export async function POST(request: NextRequest) {
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const userId = session.user.id
 
-  const body = await request.json()
-  const now = Date.now()
-
-  // Validate file sizes (500 KB limit) — measure actual bytes from base64, not client-reported size
-  const files = body.files ?? []
-  for (const f of files) {
-    const actualSize = f.data ? Math.ceil((f.data.length * 3) / 4) : f.size
-    if (actualSize > 500 * 1024) {
-      return NextResponse.json({ error: `文件 ${f.name} 超过 500 KB 限制` }, { status: 400 })
-    }
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
+
+  const parsed = parseCreateEntryInput(body)
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
+
+  const input = parsed.value
+  const now = Date.now()
 
   const newEntry = {
     id: nanoid(),
     userId,
-    title: body.title ?? null,
-    content: body.content ?? '',
-    notes: body.notes ?? null,
-    tags: body.tags ?? [],
-    image: body.image ?? null,
-    files,
-    pinned: body.pinned ?? false,
-    transit: body.transit ?? false,
-    expiresAt: body.transit ? now + 7 * 24 * 60 * 60 * 1000 : null,
+    title: input.title,
+    content: input.content,
+    notes: input.notes,
+    tags: input.tags,
+    image: input.image,
+    files: input.files,
+    pinned: input.pinned,
+    transit: input.transit,
+    kind: input.kind,
+    expiresAt: input.transit ? now + 7 * 24 * 60 * 60 * 1000 : null,
     createdAt: now,
     updatedAt: now,
   }
