@@ -20,6 +20,7 @@ export const entries = pgTable('entries', {
   files:     jsonb('files').$type<FileAttachment[]>().notNull().default([]),
   pinned:    boolean('pinned').notNull().default(false),
   transit:   boolean('transit').notNull().default(false),
+  kind:      text('kind').notNull().default('text'),
   expiresAt: bigint('expires_at', { mode: 'number' }),
   createdAt: bigint('created_at', { mode: 'number' }).notNull(),
   updatedAt: bigint('updated_at', { mode: 'number' }).notNull(),
