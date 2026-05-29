@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { entries } from '@/lib/schema'
+import { parsePatchEntryInput } from '@/lib/entry-input'
 import { and, eq } from 'drizzle-orm'
 
 async function requireSession(request: NextRequest) {
@@ -18,25 +19,17 @@ export async function PATCH(
   const userId = session.user.id
   const { id } = await params
 
-  const body = await request.json()
-
-  // Whitelist: only allow updating these fields to prevent arbitrary column writes
-  // expiresAt is intentionally excluded — it is derived server-side from transit
-  const ALLOWED = new Set(['title', 'content', 'notes', 'tags', 'image', 'files', 'pinned', 'transit'])
-  const patch: Record<string, unknown> = {}
-  for (const key of Object.keys(body)) {
-    if (ALLOWED.has(key)) patch[key] = body[key]
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
-  // Validate file sizes — measure actual bytes from base64, not client-reported size
-  if (Array.isArray(patch.files)) {
-    for (const f of patch.files as Array<{ name: string; size: number; data?: string }>) {
-      const actualSize = f.data ? Math.ceil((f.data.length * 3) / 4) : f.size
-      if (actualSize > 500 * 1024) {
-        return NextResponse.json({ error: `文件 ${f.name} 超过 500 KB 限制` }, { status: 400 })
-      }
-    }
-  }
+  const parsed = parsePatchEntryInput(body)
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
+
+  const patch: Record<string, unknown> = parsed.value
 
   // Derive expiresAt server-side whenever transit changes
   if ('transit' in patch) {

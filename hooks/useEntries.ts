@@ -20,7 +20,12 @@ export function useEntries() {
     }
   }, [])
 
-  useEffect(() => { fetchEntries() }, [fetchEntries])
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fetchEntries()
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [fetchEntries])
 
   async function addEntry(data: Omit<Entry, 'id' | 'userId' | 'createdAt' | 'updatedAt'>) {
     const res = await fetch('/api/entries', {

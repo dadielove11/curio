@@ -1,4 +1,7 @@
 import type { Config } from 'drizzle-kit'
+import { config } from 'dotenv'
+
+config({ path: '.env.local' })
 
 export default {
   schema: ['./lib/schema.ts', './lib/auth-schema.ts'],

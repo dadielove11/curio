@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Curio
 
-## Getting Started
+个人收藏管理应用。支持文字、图片等多种条目类型，带标签筛选、全文搜索和 Lightbox 预览。
 
-First, run the development server:
+## 技术栈
+
+- **框架**：Next.js 15 App Router（TypeScript）
+- **数据库**：Neon PostgreSQL + Drizzle ORM
+- **认证**：Better Auth 1.x（邮密 + GitHub OAuth）
+
+## 本地开发
+
+**前置条件**：Node.js 18+、一个 Neon 数据库实例、GitHub OAuth App
 
 ```bash
+# 安装依赖
+npm install
+
+# 复制环境变量模板并填写
+cp .env.example .env.local
+
+# 推送数据库 schema
+npx drizzle-kit push
+
+# 启动开发服务器
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+打开 [http://localhost:3000](http://localhost:3000)。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 环境变量
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+见 `.env.example`，需要配置：
 
-## Learn More
+| 变量 | 说明 |
+|------|------|
+| `DATABASE_URL` | Neon PostgreSQL 连接串 |
+| `BETTER_AUTH_SECRET` | 随机密钥，`openssl rand -base64 32` 生成 |
+| `BETTER_AUTH_URL` | 应用基础 URL |
+| `NEXT_PUBLIC_APP_URL` | 同上（客户端可见） |
+| `GITHUB_CLIENT_ID` | GitHub OAuth App 的 Client ID |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth App 的 Client Secret |
 
-To learn more about Next.js, take a look at the following resources:
+GitHub OAuth Callback URL 格式：`{BETTER_AUTH_URL}/api/auth/callback/github`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 测试
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm test
+```

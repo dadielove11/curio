@@ -27,7 +27,26 @@ export async function PUT(request: NextRequest) {
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const userId = session.user.id
 
-  const { presets } = await request.json()
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+  }
+
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    !Array.isArray((body as Record<string, unknown>).presets) ||
+    ((body as Record<string, unknown>).presets as unknown[]).some(p => typeof p !== 'string')
+  ) {
+    return NextResponse.json({ error: 'presets must be a string array' }, { status: 400 })
+  }
+
+  const presets = ((body as Record<string, unknown>).presets as string[])
+    .map(s => s.trim())
+    .filter(Boolean)
+    .slice(0, 50)
 
   await db
     .insert(userPresets)

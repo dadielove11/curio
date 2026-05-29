@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<title>Curio · 个人档案室</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --paper:   #f4ede0;
+    --paper-hi:#faf6ec;
+    --mat:     #f9f3e6;
+    --paper-lo:#ebe2cf;
+    --ink:     #221d12;
+    --ink-mid: #5d543f;
+    --ink-mute:#928871;
+    --rule:    rgba(34,29,18,0.14);
+    --rule-st: rgba(34,29,18,0.30);
+    --gold:    #8e6a1a;
+    --gold-dp: #6b4f10;
+    --gold-fn: rgba(142,106,26,0.10);
+
+    --f-display: "Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+    --f-latin:   "Cormorant Garamond","EB Garamond",Georgia,serif;
+    --f-mono:    "JetBrains Mono","IBM Plex Mono",ui-monospace,monospace;
+    --f-sans:    "Noto Sans SC","PingFang SC",-apple-system,sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-display);
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 2px, rgba(34,29,18,0.012) 2px 3px),
+      repeating-linear-gradient(90deg, transparent 0 2px, rgba(34,29,18,0.012) 2px 3px);
+    line-height: 1.6;
+  }
+  ::selection { background: var(--gold); color: var(--paper-hi); }
+  a { color: inherit; text-decoration: none; }
+
+  /* ── reusable atoms ─────────────────────────────────────────── */
+  .mono { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold-dp); }
+  .latin-italic { font-family: var(--f-latin); font-style: italic; }
+  .seal { display: inline-block; width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); }
+  .hairline { height: 1px; background: var(--rule); border: none; }
+  .hairline-gold { height: 1px; background: linear-gradient(90deg, var(--gold) 0 28px, transparent 28px); border: none; }
+
+  .corner-tl, .corner-tr, .corner-bl, .corner-br { position: absolute; width: 12px; height: 12px; }
+  .corner-tl { top: 8px; left: 8px;  border-left: 1px solid var(--gold); border-top: 1px solid var(--gold); }
+  .corner-tr { top: 8px; right: 8px; border-right: 1px solid var(--gold); border-top: 1px solid var(--gold); }
+  .corner-bl { bottom: 8px; left: 8px;  border-left: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+  .corner-br { bottom: 8px; right: 8px; border-right: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+
+  /* ── nav ─────────────────────────────────────────────────────── */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(244,237,224,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+    transition: background .25s;
+  }
+  .nav-inner {
+    max-width: 1280px; margin: 0 auto;
+    padding: 18px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand {
+    display: flex; align-items: baseline; gap: 14px;
+  }
+  .brand-mark { font-family: var(--f-latin); font-style: italic; font-size: 24px; color: var(--ink); }
+  .brand-tag { font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.32em; color: var(--ink-mute); text-transform: uppercase; }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-family: var(--f-display); font-size: 13px; color: var(--ink-mid); letter-spacing: 0.1em; transition: color .15s; cursor: pointer; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { display: flex; gap: 12px; align-items: center; }
+  .btn {
+    font-family: var(--f-display); font-size: 12px; letter-spacing: 0.24em;
+    padding: 10px 22px; cursor: pointer; border: none;
+    transition: all .2s; display: inline-flex; align-items: center; gap: 10px;
+  }
+  .btn-ghost {
+    background: transparent; color: var(--ink-mid);
+    border: 1px solid var(--rule);
+  }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--gold-fn); }
+  .btn-dark {
+    background: var(--ink); color: var(--paper-hi);
+  }
+  .btn-dark:hover { box-shadow: 0 10px 24px -10px rgba(34,29,18,0.5); transform: translateY(-1px); }
+  .btn-dark .seal { background: var(--gold); }
+
+  /* ── hero ───────────────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh; padding: 120px 48px 80px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 20%, rgba(142,106,26,0.06), transparent 60%),
+      radial-gradient(ellipse 70% 60% at 80% 80%, rgba(142,106,26,0.04), transparent 65%);
+  }
+  .hero-inner { position: relative; z-index: 1; width: 100%; max-width: 1280px; text-align: center; }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 18px; margin-bottom: 36px;
+  }
+  .hero-eyebrow .rule { width: 32px; height: 1px; background: var(--gold); }
+  .hero-eyebrow .mono { color: var(--gold); margin: 0; }
+
+  .hero-headline {
+    font-family: var(--f-display); font-weight: 500;
+    font-size: clamp(40px, 6.5vw, 92px);
+    line-height: 1.18; letter-spacing: 0.06em;
+    color: var(--ink);
+    max-width: 14ch; margin: 0 auto;
+  }
+  .hero-headline em {
+    font-family: var(--f-latin); font-style: italic; font-weight: 400;
+    color: var(--gold); letter-spacing: 0.02em;
+  }
+  .hero-sub {
+    margin-top: 32px;
+    font-family: var(--f-latin); font-style: italic;
+    font-size: clamp(15px, 1.4vw, 18px);
+    line-height: 1.85; color: var(--ink-mute);
+    max-width: 480px; margin-left: auto; margin-right: auto;
+  }
+  .hero-cta { margin-top: 48px; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  .btn-hero-primary {
+    background: var(--ink); color: var(--paper-hi);
+    padding: 16px 36px; font-size: 13px; letter-spacing: 0.28em;
+    box-shadow: 0 22px 44px -16px rgba(34,29,18,0.45);
+  }
+  .btn-hero-primary .seal { background: var(--gold); }
+  .btn-hero-primary:hover { box-shadow: 0 28px 56px -16px rgba(34,29,18,0.55); transform: translateY(-2px); }
+  .btn-hero-ghost {
+    background: transparent; color: var(--ink-mid);
+    border: 1px solid var(--rule-st);
+    padding: 16px 36px; font-size: 13px; letter-spacing: 0.28em;
+  }
+  .btn-hero-ghost:hover { color: var(--ink); border-color: var(--gold); }
+
+  .hero-meta {
+    position: absolute; bottom: 32px; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 0 60px; max-width: 1280px; margin: 0 auto;
+    font-family: var(--f-mono); font-size: 9px; color: var(--ink-mute); letterspacing: 0.32em;
+  }
+
+  /* floating sample cards behind the hero text */
+  .hero-bg {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  }
+  .float-card {
+    position: absolute;
+    background: var(--mat); border: 1px solid var(--rule);
+    padding: 22px 24px 16px;
+    box-shadow: 0 24px 50px -22px rgba(34,29,18,0.30), 0 1px 0 rgba(34,29,18,0.06);
+    opacity: 0.55;
+  }
+  .float-card .num {
+    font-family: var(--f-latin); font-style: italic; font-size: 13px; color: var(--gold); letter-spacing: 0.06em;
+  }
+  .float-card h4 {
+    font-family: var(--f-display); font-weight: 500; font-size: 14px; color: var(--ink);
+    margin: 10px 0 8px; letter-spacing: 0.02em; line-height: 1.4;
+  }
+  .float-card p {
+    font-family: var(--f-display); font-size: 11px; color: var(--ink-mid);
+    line-height: 1.8; letter-spacing: 0.02em;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .float-card .img {
+    width: 100%; height: 70px;
+    background: linear-gradient(135deg, #c4a468, #8a6e3a 55%, #3e2f15);
+    margin-bottom: 10px;
+  }
+  .float-card .img.tea  { background: linear-gradient(135deg, #6b5530, #2d2110 70%); }
+  .float-card .img.book { background: linear-gradient(135deg, #7a5d2a, #1a1208 70%); }
+  .float-card .tags {
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule);
+    font-family: var(--f-mono); font-size: 8px; color: var(--gold-dp);
+    letter-spacing: 0.28em; text-transform: uppercase;
+  }
+  /* L-corners on float cards */
+  .float-card::before, .float-card::after,
+  .float-card .lt, .float-card .lb {
+    content: ""; position: absolute; width: 9px; height: 9px;
+  }
+  .float-card::before { top: 6px; left: 6px;  border-left: 1px solid var(--gold); border-top: 1px solid var(--gold); }
+  .float-card::after  { top: 6px; right: 6px; border-right: 1px solid var(--gold); border-top: 1px solid var(--gold); }
+  .float-card .lt {     bottom: 6px; left: 6px;  border-left: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+  .float-card .lb {     bottom: 6px; right: 6px; border-right: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+
+  /* ── section base ────────────────────────────────────────────── */
+  section { padding: 120px 48px; position: relative; }
+  .sec-inner { max-width: 1280px; margin: 0 auto; position: relative; }
+  .sec-eyebrow {
+    display: flex; align-items: center; gap: 18px; margin-bottom: 28px;
+  }
+  .sec-eyebrow .rule { width: 28px; height: 1px; background: var(--gold); }
+  .sec-title {
+    font-family: var(--f-display); font-weight: 500;
+    font-size: clamp(36px, 4.5vw, 56px);
+    line-height: 1.25; letter-spacing: 0.06em; color: var(--ink);
+    max-width: 18ch;
+  }
+  .sec-title em { font-family: var(--f-latin); font-style: italic; color: var(--gold); font-weight: 400; }
+  .sec-lead {
+    font-family: var(--f-latin); font-style: italic;
+    font-size: 17px; line-height: 1.9; color: var(--ink-mute);
+    max-width: 560px; margin-top: 22px;
+  }
+
+  /* ── manifesto (philosophy) ─────────────────────────────────── */
+  .manifesto {
+    background: var(--paper-hi);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .pillars {
+    margin-top: 80px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px;
+  }
+  .pillar { position: relative; padding-top: 24px; border-top: 1px solid var(--rule); }
+  .pillar-no {
+    font-family: var(--f-latin); font-style: italic; font-size: 48px;
+    color: var(--gold); line-height: 1; letter-spacing: 0.04em;
+  }
+  .pillar-name {
+    font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.36em;
+    color: var(--gold-dp); margin-top: 12px; text-transform: uppercase;
+  }
+  .pillar h3 {
+    font-family: var(--f-display); font-weight: 500; font-size: 26px;
+    color: var(--ink); margin-top: 14px; letter-spacing: 0.04em; line-height: 1.4;
+  }
+  .pillar p {
+    font-family: var(--f-display); font-size: 14px; line-height: 1.95;
+    color: var(--ink-mid); margin-top: 14px; letter-spacing: 0.02em;
+  }
+
+  /* ── preview section ────────────────────────────────────────── */
+  .preview { background: var(--paper); }
+  .preview-frame {
+    margin-top: 64px;
+    background: var(--paper-hi);
+    border: 1px solid var(--rule);
+    padding: 14px;
+    box-shadow: 0 60px 120px -40px rgba(34,29,18,0.4), 0 0 0 1px rgba(34,29,18,0.06);
+    position: relative;
+  }
+  .preview-frame::before { content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: 36px;
+    background: linear-gradient(180deg, var(--paper-lo), transparent);
+    border-bottom: 1px solid var(--rule);
+  }
+  .preview-window {
+    background: var(--paper);
+    position: relative; overflow: hidden;
+    aspect-ratio: 1280 / 800;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 2px, rgba(34,29,18,0.012) 2px 3px),
+      repeating-linear-gradient(90deg, transparent 0 2px, rgba(34,29,18,0.012) 2px 3px),
+      radial-gradient(ellipse at 80% 0%, rgba(142,106,26,0.05), transparent 55%);
+    display: flex;
+  }
+  .pw-rail {
+    width: 56px; padding: 24px 0 18px; border-right: 1px solid var(--rule);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .pw-rail .logo { font-family: var(--f-latin); font-style: italic; font-size: 18px; color: var(--ink); margin-bottom: 28px; }
+  .pw-rail .item { writing-mode: vertical-rl; font-family: var(--f-display); font-size: 10px; letter-spacing: 0.4em; color: var(--ink-mute); margin-bottom: 18px; }
+  .pw-rail .item.active { color: var(--gold); border-left: 1px solid var(--gold); padding-left: 3px; }
+  .pw-main { flex: 1; padding: 28px 36px; overflow: hidden; }
+  .pw-head { padding-bottom: 18px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .pw-head h1 { font-family: var(--f-display); font-size: 28px; font-weight: 500; color: var(--ink); letter-spacing: 0.06em; }
+  .pw-substrip { padding-bottom: 14px; border-bottom: 1px solid var(--rule); margin-bottom: 22px; display: flex; gap: 16px; align-items: baseline; font-size: 11px; }
+  .pw-substrip .mono { color: var(--gold); font-size: 8px; }
+  .pw-substrip .t { font-family: var(--f-display); color: var(--ink-mid); letter-spacing: 0.1em; }
+  .pw-substrip .t.active { color: var(--ink); border-bottom: 1px solid var(--gold); padding-bottom: 3px; }
+  .pw-grid { columns: 3; column-gap: 18px; }
+  .pw-card {
+    break-inside: avoid; margin-bottom: 18px;
+    background: var(--mat); border: 1px solid var(--rule);
+    padding: 16px 18px 14px; position: relative;
+    box-shadow: 0 12px 24px -16px rgba(34,29,18,0.25);
+  }
+  .pw-card::before { content: ""; position: absolute; top: 5px; left: 5px; width: 7px; height: 7px; border-left: 1px solid var(--gold); border-top: 1px solid var(--gold); }
+  .pw-card::after  { content: ""; position: absolute; bottom: 5px; right: 5px; width: 7px; height: 7px; border-right: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+  .pw-card .meta { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 10px; }
+  .pw-card .meta .num { font-family: var(--f-latin); font-style: italic; color: var(--gold); }
+  .pw-card .meta .k { font-family: var(--f-mono); font-size: 7px; letter-spacing: 0.22em; color: var(--ink-mute); text-transform: uppercase; }
+  .pw-card h3 { font-family: var(--f-display); font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: 0.02em; color: var(--ink); margin-bottom: 6px; }
+  .pw-card p { font-family: var(--f-display); font-size: 11px; line-height: 1.8; color: var(--ink-mid); letter-spacing: 0.02em;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .pw-card .pwimg { width: 100%; height: 70px; margin-bottom: 8px; background: linear-gradient(135deg, #c4a468, #8a6e3a 55%, #3e2f15); }
+  .pw-card .pwimg.tea  { background: linear-gradient(135deg, #6b5530, #2d2110 70%); }
+  .pw-card .pwimg.bk   { background: linear-gradient(135deg, #7a5d2a, #1a1208 70%); }
+  .pw-card .tags { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--rule); display: flex; gap: 10px;
+    font-family: var(--f-mono); font-size: 7px; color: var(--gold-dp); letter-spacing: 0.28em; text-transform: uppercase; }
+  .pw-cite { font-family: var(--f-latin); font-style: italic; font-size: 10px; color: var(--ink-mute); padding-left: 8px; border-left: 1px solid var(--rule); margin-top: 6px; }
+
+  /* ── numbers row ────────────────────────────────────────────── */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    margin-top: 96px; border-top: 1px solid var(--rule);
+  }
+  .stat { padding: 36px 28px; border-right: 1px solid var(--rule); }
+  .stat:last-child { border-right: none; }
+  .stat .label { font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.36em; color: var(--ink-mute); text-transform: uppercase; margin-bottom: 14px; }
+  .stat .v { font-family: var(--f-latin); font-style: italic; font-size: 56px; line-height: 1; color: var(--gold); letter-spacing: 0.02em; }
+  .stat .d { font-family: var(--f-display); font-size: 13px; color: var(--ink-mid); margin-top: 8px; letter-spacing: 0.04em; }
+
+  /* ── join section ──────────────────────────────────────────── */
+  .join {
+    background: var(--ink);
+    color: var(--paper-hi);
+    text-align: center;
+    padding: 140px 48px;
+    position: relative; overflow: hidden;
+  }
+  .join::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(142,106,26,0.18), transparent 60%);
+  }
+  .join-inner { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+  .join .mono { color: var(--gold); }
+  .join h2 {
+    font-family: var(--f-display); font-weight: 500;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.25; color: var(--paper-hi); margin: 24px 0;
+    letter-spacing: 0.06em;
+  }
+  .join h2 em { font-family: var(--f-latin); font-style: italic; color: var(--gold); font-weight: 400; }
+  .join p {
+    font-family: var(--f-latin); font-style: italic; font-size: 17px;
+    color: rgba(244,237,224,0.7); line-height: 1.9;
+    margin-bottom: 40px;
+  }
+  .btn-join-primary {
+    background: var(--paper-hi); color: var(--ink);
+    padding: 16px 36px; font-size: 13px; letter-spacing: 0.28em;
+  }
+  .btn-join-primary .seal { background: var(--gold); }
+  .btn-join-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -12px rgba(0,0,0,0.4); }
+  .btn-join-ghost {
+    background: transparent; color: rgba(244,237,224,0.85);
+    border: 1px solid rgba(244,237,224,0.32);
+    padding: 16px 36px; font-size: 13px; letter-spacing: 0.28em;
+  }
+  .btn-join-ghost:hover { color: var(--paper-hi); border-color: var(--paper-hi); }
+
+  /* ── footer ─────────────────────────────────────────────────── */
+  footer {
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    padding: 64px 48px 40px;
+  }
+  .foot-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+    margin-bottom: 48px;
+  }
+  .foot-brand .brand-mark { font-size: 32px; }
+  .foot-brand p { margin-top: 12px; font-family: var(--f-latin); font-style: italic; font-size: 13px; color: var(--ink-mute); max-width: 280px; line-height: 1.8; }
+  .foot-col h4 { font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.36em; color: var(--gold-dp); margin-bottom: 16px; text-transform: uppercase; }
+  .foot-col a { display: block; font-family: var(--f-display); font-size: 13px; color: var(--ink-mid); padding: 6px 0; letter-spacing: 0.08em; cursor: pointer; transition: color .15s; }
+  .foot-col a:hover { color: var(--ink); }
+  .foot-base {
+    max-width: 1280px; margin: 0 auto; padding-top: 24px; border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.32em; color: var(--ink-mute); text-transform: uppercase;
+  }
+
+  /* ── auth modal ─────────────────────────────────────────────── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(34,29,18,0.42);
+    backdrop-filter: blur(10px); z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn .25s ease-out;
+  }
+  .modal {
+    background: var(--mat);
+    width: min(440px, 92%);
+    padding: 40px 40px 32px;
+    box-shadow: 0 40px 80px -20px rgba(34,29,18,0.5), 0 0 0 1px rgba(34,29,18,0.10);
+    position: relative;
+    animation: slideUp .32s cubic-bezier(.2,.7,.3,1);
+  }
+  .modal-close { position: absolute; top: 14px; right: 18px; background: transparent; border: none; cursor: pointer; font-family: var(--f-latin); font-size: 22px; color: var(--ink-mute); }
+  .modal .mono { color: var(--gold-dp); margin-bottom: 8px; }
+  .modal h2 {
+    font-family: var(--f-display); font-weight: 500; font-size: 26px;
+    color: var(--ink); letter-spacing: 0.06em; margin-bottom: 6px;
+  }
+  .modal .sub { font-family: var(--f-latin); font-style: italic; font-size: 14px; color: var(--ink-mute); margin-bottom: 32px; }
+  .modal .tabs { display: flex; gap: 0; margin-bottom: 28px; border-bottom: 1px solid var(--rule); }
+  .modal .tab {
+    flex: 1; padding: 10px 0; text-align: center; cursor: pointer;
+    font-family: var(--f-display); font-size: 13px; letter-spacing: 0.16em;
+    color: var(--ink-mid);
+  }
+  .modal .tab.active { color: var(--ink); border-bottom: 2px solid var(--gold); margin-bottom: -1px; }
+
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.32em; color: var(--ink-mute); margin-bottom: 8px; text-transform: uppercase; }
+  .field input {
+    width: 100%; background: transparent;
+    border: none; border-bottom: 1px solid var(--rule-st);
+    padding: 8px 0; font-family: var(--f-display); font-size: 16px;
+    color: var(--ink); letter-spacing: 0.04em; outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus { border-bottom-color: var(--gold); }
+
+  .modal-actions { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .btn-modal {
+    width: 100%; padding: 14px;
+    background: var(--ink); color: var(--paper-hi);
+    border: none; cursor: pointer;
+    font-family: var(--f-display); font-size: 13px; letter-spacing: 0.28em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  }
+  .btn-modal .seal { background: var(--gold); }
+  .btn-modal:hover { box-shadow: 0 16px 30px -10px rgba(34,29,18,0.5); }
+  .modal-foot {
+    text-align: center; font-family: var(--f-latin); font-style: italic; font-size: 12px; color: var(--ink-mute); margin-top: 16px;
+  }
+  .modal-foot a { color: var(--gold); cursor: pointer; }
+  .modal-divider {
+    margin: 24px 0 18px; display: flex; align-items: center; gap: 14px;
+    font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.32em; color: var(--ink-mute);
+  }
+  .modal-divider .rule { flex: 1; height: 1px; background: var(--rule); }
+
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: translateY(0) } }
+
+  /* ── responsive ─────────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .pillars { grid-template-columns: 1fr; gap: 28px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: none; }
+    .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--rule); }
+    .foot-inner { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+    .float-card { display: none; }
+    section { padding: 80px 28px; }
+    .hero { padding: 100px 28px 60px; }
+    .nav-inner { padding: 14px 24px; }
+  }
+</style>
+
+</head>
+<body>
+
+<!-- ─────────── NAV ─────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-mark">Curio</span>
+      <span class="brand-tag">个 人 档 案 室</span>
+    </div>
+    <div class="nav-links">
+      <a href="#manifesto">理 念</a>
+      <a href="#preview">阅 览 室</a>
+      <a href="#stats">数 字</a>
+      <a href="#join">入 册</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-ghost" data-auth="login">登 入</button>
+      <button class="btn btn-dark" data-auth="signup">
+        <span class="seal"></span>开 始 入 档
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ─────────── HERO ─────────── -->
+<section class="hero">
+  <div class="hero-bg">
+    <!-- floating sample cards -->
+    <div class="float-card" style="top: 14%; left: 6%;  width: 220px; transform: rotate(-3deg);">
+      <span class="lt"></span><span class="lb"></span>
+      <div class="num">№ 247</div>
+      <h4>克制是设计中最难的修辞</h4>
+      <p>"Less, but better." — 节制不是减法，是把不必要的全部拿走以后…</p>
+      <div class="tags">设计 · 摘抄</div>
+    </div>
+
+    <div class="float-card" style="top: 18%; right: 8%; width: 200px; transform: rotate(2deg);">
+      <span class="lt"></span><span class="lb"></span>
+      <div class="num">№ 245</div>
+      <div class="img"></div>
+      <h4>京都·珈琲家あさぬま</h4>
+      <div class="tags">旅行 · 光</div>
+    </div>
+
+    <div class="float-card" style="bottom: 14%; left: 12%; width: 200px; transform: rotate(2.5deg);">
+      <span class="lt"></span><span class="lb"></span>
+      <div class="num">№ 242</div>
+      <h4>春夜宴桃李园序</h4>
+      <p style="font-family: var(--f-latin); font-style: italic;">"光阴者，百代之过客也…"</p>
+      <div class="tags">古典</div>
+    </div>
+
+    <div class="float-card" style="bottom: 18%; right: 10%; width: 210px; transform: rotate(-2deg);">
+      <span class="lt"></span><span class="lb"></span>
+      <div class="num">№ 241</div>
+      <div class="img book"></div>
+      <h4>束带本·线装一函四册</h4>
+      <div class="tags">工艺 · 书</div>
+    </div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span class="rule"></span>
+      <span class="mono">个 人 档 案 室 · MMXXIV</span>
+      <span class="rule"></span>
+    </div>
+
+    <h1 class="hero-headline">
+      把<em>值得回看</em>的碎片，<br/>
+      编号、归位、<em>保管</em>。
+    </h1>
+
+    <p class="hero-sub">
+      不是工具，是阅览室 —— 灵感、链接、图像、片段、思绪，<br/>
+      都装裱好，留给以后的你。
+    </p>
+
+    <div class="hero-cta">
+      <button class="btn btn-hero-primary" data-auth="signup">
+        <span class="seal"></span>开 始 入 档
+      </button>
+      <button class="btn btn-hero-ghost" data-auth="login">已 有 账 户</button>
+    </div>
+  </div>
+
+  <div class="hero-meta">
+    <span>EST. MMXIX · VOLUME IV</span>
+    <span>↓ 入 内</span>
+  </div>
+</section>
+
+<!-- ─────────── MANIFESTO ─────────── -->
+<section class="manifesto" id="manifesto">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">
+      <span class="rule"></span>
+      <span class="mono" style="color: var(--gold);">理 念 · MANIFESTO</span>
+    </div>
+    <h2 class="sec-title">
+      所谓档案，不在于<em>收得多</em>，<br/>
+      而在于<em>找得回</em>。
+    </h2>
+    <p class="sec-lead">
+      Curio 不追逐"无所不收"的笔记软件，也不假装能整理你的人生。
+      它只做一件事：让你愿意收的那些东西，被妥善地放好，
+      再被你愿意地翻回来。
+    </p>
+
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-no">I</div>
+        <div class="pillar-name">INTAKE · 入 档</div>
+        <h3>一键收进来</h3>
+        <p>粘贴、拖入、键盘呼出 ——
+          整个动作不超过两秒。
+          标签会自己跟上，编号会自己增长，你只管把心动的那一刻留下。</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-no">II</div>
+        <div class="pillar-name">FILE · 归 类</div>
+        <h3>抽屉，不是文件夹</h3>
+        <p>无须建结构、无须做决定。
+          标签是流动的、抽屉是按形态分的：
+          摘抄、思绪、图像、工艺 —— 入档时它已经在最该在的位置。</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-no">III</div>
+        <div class="pillar-name">REVISIT · 回 看</div>
+        <h3>翻一本旧册</h3>
+        <p>不是按更新时间倒序，
+          是按"册页"装裱起来 ——
+          能搜索，能筛标签，
+          也能像翻一本久违的画册那样，慢慢翻过去。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── PREVIEW ─────────── -->
+<section class="preview" id="preview">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">
+      <span class="rule"></span>
+      <span class="mono" style="color: var(--gold);">阅 览 室 · INSIDE</span>
+    </div>
+    <h2 class="sec-title">
+      推门进来，<br/>
+      看看里面<em>长什么样</em>。
+    </h2>
+
+    <div class="preview-frame">
+      <div class="preview-window">
+        <!-- mini rail -->
+        <div class="pw-rail">
+          <div class="logo">C</div>
+          <div class="item active">全部</div>
+          <div class="item">摘抄</div>
+          <div class="item">图像</div>
+          <div class="item">思绪</div>
+          <div class="item">工艺</div>
+        </div>
+        <div class="pw-main">
+          <div class="pw-head">
+            <div>
+              <div class="mono" style="color: var(--gold); margin-bottom: 6px;">ALBUM · IV · 二〇二四 秋</div>
+              <h1>全 部 藏 品</h1>
+              <div style="font-family: var(--f-latin); font-style: italic; font-size: 12px; color: var(--ink-mute); margin-top: 4px;">
+                <span style="color: var(--gold); font-size: 18px;">247</span> 件 · <span style="color: var(--gold);">+9</span> 本周 · <span style="color: var(--gold);">42</span> 标签
+              </div>
+            </div>
+            <div style="display: flex; gap: 18px; align-items: baseline;">
+              <span class="mono" style="font-size: 8px; color: var(--ink-mute);">视图</span>
+              <span class="t" style="font-family: var(--f-display); font-size: 11px; color: var(--ink); letter-spacing: 0.16em; border-bottom: 1px solid var(--gold); padding-bottom: 2px;">册页</span>
+              <span class="t" style="font-family: var(--f-display); font-size: 11px; color: var(--ink-mid); letter-spacing: 0.16em;">目录</span>
+              <span class="t" style="font-family: var(--f-display); font-size: 11px; color: var(--ink-mid); letter-spacing: 0.16em;">时序</span>
+            </div>
+          </div>
+          <div class="pw-substrip">
+            <span class="mono">常翻 ›</span>
+            <span class="t active">全部</span>
+            <span class="t">设计</span>
+            <span class="t">摘抄</span>
+            <span class="t">思绪</span>
+            <span class="t">图像</span>
+            <span class="t">工艺</span>
+            <span class="t">英文</span>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-card">
+              <div class="meta"><span class="num">№ 247</span><span class="k">摘抄 · 10.18</span></div>
+              <h3>克制是设计中最难的修辞</h3>
+              <p>"Less, but better." — 节制不是减法，是把不必要的全部拿走以后，留下的那个不可替代的形。</p>
+              <div class="pw-cite">Massimo Vignelli</div>
+              <div class="tags">设计 · 摘抄</div>
+            </div>
+            <div class="pw-card">
+              <div class="meta"><span class="num">№ 245</span><span class="k">图像 · 10.16</span></div>
+              <div class="pwimg"></div>
+              <h3>京都·珈琲家あさぬま</h3>
+              <div class="pw-cite">银盐 35mm · 午后三时</div>
+              <div class="tags">旅行 · 光</div>
+            </div>
+            <div class="pw-card">
+              <div class="meta"><span class="num">№ 244</span><span class="k">思绪 · 10.14</span></div>
+              <p>或许，"持续"比"完美"更接近艺术的本质。一件未完成的、仍在变化的东西，比一件凝固的成品更有生命。</p>
+              <div class="tags">写作 · 思绪</div>
+            </div>
+            <div class="pw-card">
+              <div class="meta"><span class="num">№ 242</span><span class="k">引文 · 10.05</span></div>
+              <h3>春夜宴桃李园序</h3>
+              <p style="font-family: var(--f-latin); font-style: italic;">"光阴者，百代之过客也。而浮生若梦，为欢几何？"</p>
+              <div class="pw-cite">李白</div>
+              <div class="tags">古典</div>
+            </div>
+            <div class="pw-card">
+              <div class="meta"><span class="num">№ 241</span><span class="k">图像 · 09.22</span></div>
+              <div class="pwimg bk"></div>
+              <h3>束带本·线装一函四册</h3>
+              <div class="tags">工艺 · 书</div>
+            </div>
+            <div class="pw-card">
+              <div class="meta"><span class="num">№ 240</span><span class="k">阅读 · 09.18</span></div>
+              <h3>《无声告白》读至中段</h3>
+              <p>她终其一生想活成另一个人，而那个人，从一开始就不是她。</p>
+              <div class="pw-cite">Celeste Ng</div>
+              <div class="tags">小说</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── STATS ─────────── -->
+<section id="stats">
+  <div class="sec-inner">
+    <div class="sec-eyebrow">
+      <span class="rule"></span>
+      <span class="mono">在 用 · IN USE</span>
+    </div>
+    <h2 class="sec-title">
+      <em>已经</em>在收纳的，<br/>
+      远比你想的多。
+    </h2>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">总 藏 品</div>
+        <div class="v">3,847</div>
+        <div class="d">件已入档</div>
+      </div>
+      <div class="stat">
+        <div class="label">册 子</div>
+        <div class="v">216</div>
+        <div class="d">册主在记录</div>
+      </div>
+      <div class="stat">
+        <div class="label">本 周 新 入</div>
+        <div class="v">128</div>
+        <div class="d">件新藏品</div>
+      </div>
+      <div class="stat">
+        <div class="label">回 看 率</div>
+        <div class="v">42<span style="font-size: 28px;">%</span></div>
+        <div class="d">月内被重新翻开</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── JOIN ─────────── -->
+<section class="join" id="join">
+  <div class="join-inner">
+    <span class="mono">入 册 · ENTER</span>
+    <h2>给你的<em>下一个十年</em>，<br/>留一个抽屉。</h2>
+    <p>
+      免费开始，永远免费保留一份本地导出。<br/>
+      不卖广告，不训练模型，不替你"整理"任何东西。
+    </p>
+    <div style="display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;">
+      <button class="btn btn-join-primary" data-auth="signup">
+        <span class="seal"></span>开 始 入 档
+      </button>
+      <button class="btn btn-join-ghost" data-auth="login">已 有 账 户 · 登 入</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── FOOTER ─────────── -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <span class="brand-mark">Curio</span>
+      <p>把值得回看的碎片，编号、归位、保管。一个慢工细活的个人档案室。</p>
+    </div>
+    <div class="foot-col">
+      <h4>产 品</h4>
+      <a>阅览室</a>
+      <a>抽屉</a>
+      <a>导入 / 导出</a>
+      <a>快捷键</a>
+    </div>
+    <div class="foot-col">
+      <h4>关 于</h4>
+      <a>理念</a>
+      <a>更新日志</a>
+      <a>制作团队</a>
+      <a>联系</a>
+    </div>
+    <div class="foot-col">
+      <h4>条 款</h4>
+      <a>隐私政策</a>
+      <a>服务协议</a>
+      <a>数据出口</a>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© MMXXIV · CURIO ARCHIVE</span>
+    <span>v 1.4 · 中 · EN</span>
+  </div>
+</footer>
+
+<!-- ─────────── AUTH MODAL ─────────── -->
+<div class="modal-backdrop" id="auth-modal" style="display: none;">
+  <div class="modal" onclick="event.stopPropagation()">
+    <span class="corner-tl"></span>
+    <span class="corner-tr"></span>
+    <span class="corner-bl"></span>
+    <span class="corner-br"></span>
+
+    <button class="modal-close" id="auth-close">✕</button>
+
+    <div class="mono" id="auth-eyebrow">入 册 · NEW ARCHIVIST</div>
+    <h2 id="auth-title">开始你的档案</h2>
+    <div class="sub" id="auth-sub">一个抽屉，留给以后的你。</div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="signup">入 册</div>
+      <div class="tab" data-tab="login">登 入</div>
+    </div>
+
+    <form id="auth-form" onsubmit="event.preventDefault(); alert('Prototype — 表单未连接后端')">
+      <div class="field" id="field-name">
+        <label>称 呼</label>
+        <input type="text" placeholder="想被怎么称呼？" />
+      </div>
+      <div class="field">
+        <label>邮 箱</label>
+        <input type="email" placeholder="your@email.com" required />
+      </div>
+      <div class="field">
+        <label>口 令</label>
+        <input type="password" placeholder="至少 8 位" required />
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn-modal" id="auth-submit">
+          <span class="seal"></span><span id="auth-submit-text">开 始 入 档</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="modal-divider">
+      <div class="rule"></div>
+      <span>或</span>
+      <div class="rule"></div>
+    </div>
+
+    <button class="btn-modal" style="background: transparent; color: var(--ink-mid); border: 1px solid var(--rule);">
+      用  Google  继续
+    </button>
+
+    <div class="modal-foot" id="auth-foot">
+      已经有账户？ <a data-tab="login">登入 ›</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // open modal
+  const modal = document.getElementById('auth-modal');
+  document.querySelectorAll('[data-auth]').forEach(b => {
+    b.addEventListener('click', () => {
+      setTab(b.getAttribute('data-auth'));
+      modal.style.display = 'flex';
+    });
+  });
+  document.getElementById('auth-close').addEventListener('click', () => modal.style.display = 'none');
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.style.display = 'none'; });
+
+  // tabs
+  function setTab(t) {
+    document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.getAttribute('data-tab') === t));
+    const isSignup = t === 'signup';
+    document.getElementById('auth-eyebrow').textContent = isSignup ? '入 册 · NEW ARCHIVIST' : '登 入 · WELCOME BACK';
+    document.getElementById('auth-title').textContent  = isSignup ? '开始你的档案' : '欢迎回来';
+    document.getElementById('auth-sub').textContent    = isSignup ? '一个抽屉，留给以后的你。' : '继续昨天没看完的那一页。';
+    document.getElementById('field-name').style.display = isSignup ? 'block' : 'none';
+    document.getElementById('auth-submit-text').textContent = isSignup ? '开 始 入 档' : '推 门 进 来';
+    document.getElementById('auth-foot').innerHTML = isSignup
+      ? '已经有账户？ <a data-tab="login">登入 ›</a>'
+      : '第一次来？ <a data-tab="signup">开始入档 ›</a>';
+    // re-bind tab clicks in updated DOM
+    document.querySelectorAll('.tab, [data-tab]').forEach(el => {
+      el.addEventListener('click', () => setTab(el.getAttribute('data-tab')));
+    });
+  }
+  // initial bindings
+  document.querySelectorAll('.tab, [data-tab]').forEach(el => {
+    el.addEventListener('click', () => setTab(el.getAttribute('data-tab')));
+  });
+
+  // smooth anchor scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const id = a.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if (el) {
+        e.preventDefault();
+        const top = el.getBoundingClientRect().top + window.scrollY - 60;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // nav background intensifies on scroll
+  const nav = document.querySelector('.nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 40) nav.style.background = 'rgba(244,237,224,0.96)';
+    else nav.style.background = 'rgba(244,237,224,0.85)';
+  });
+</script>
+
+</body>
+</html>

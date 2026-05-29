@@ -3,7 +3,7 @@ import { useState, useMemo } from 'react'
 import type { Entry } from '@/lib/schema'
 
 export type QuickFilter = 'all' | 'pinned' | 'images' | 'recent' | 'files' | 'transit'
-export type ViewMode = 'list' | 'grid'
+export type ViewMode = 'album' | 'index' | 'timeline'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -31,6 +31,9 @@ export function filterEntries(
     if (quickFilter === 'files') return e.files.length > 0
     if (quickFilter === 'transit') return e.transit && !!e.expiresAt && e.expiresAt > now
     return true
+  }).sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
+    return b.updatedAt - a.updatedAt
   })
 }
 
@@ -38,7 +41,7 @@ export function useFilters(entries: Entry[]) {
   const [query, setQuery] = useState('')
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('all')
   const [activeTag, setActiveTag] = useState<string | null>(null)
-  const [viewMode, setViewMode] = useState<ViewMode>('list')
+  const [viewMode, setViewMode] = useState<ViewMode>('album')
   const [bulkMode, setBulkMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
@@ -50,7 +53,11 @@ export function useFilters(entries: Entry[]) {
   function toggleSelected(id: string) {
     setSelectedIds(prev => {
       const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
       return next
     })
   }
